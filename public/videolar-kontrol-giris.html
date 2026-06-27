@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Kontrol Paneli — Giriş</title>
+  <link rel="stylesheet" href="/videolar-style.css">
+  <link rel="stylesheet" href="/fa/css/all.min.css">
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: var(--bg);
+    }
+    .giris-box {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+    }
+    .giris-logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .giris-logo i {
+      font-size: 2.5rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .giris-logo h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .giris-logo p {
+      font-size: 0.8rem;
+      color: var(--text3);
+    }
+    .hata-mesaj {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #ef4444;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .giris-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+      margin-top: 8px;
+    }
+    .giris-btn:hover { background: var(--accent2); color: #0a1410; }
+    .giris-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.82rem;
+      color: var(--text3);
+      text-decoration: none;
+    }
+    .back-link:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="giris-box">
+    <div class="giris-logo">
+      <i class="fas fa-video"></i>
+      <h1>Video Kontrol Paneli</h1>
+      <p>İÇDER Kurban Videoları Yönetimi</p>
+    </div>
+
+    <div class="hata-mesaj" id="hataMesaj"></div>
+
+    <div class="form-group">
+      <label class="form-label" for="sifreInput">Şifre</label>
+      <input
+        type="password"
+        class="form-input"
+        id="sifreInput"
+        placeholder="Kontrol paneli şifresi"
+        autocomplete="current-password"
+        onkeydown="if(event.key==='Enter') girisYap()"
+      >
+    </div>
+
+    <button class="giris-btn" id="girisBtn" onclick="girisYap()">
+      <i class="fas fa-sign-in-alt"></i> Giriş Yap
+    </button>
+
+    <a href="/videolar" class="back-link">
+      <i class="fas fa-arrow-left"></i> Video sayfasına dön
+    </a>
+  </div>
+
+  <script>
+    async function girisYap() {
+      const sifre = document.getElementById('sifreInput').value;
+      const btn = document.getElementById('girisBtn');
+      const hata = document.getElementById('hataMesaj');
+      if (!sifre) { hata.textContent = 'Şifre girin.'; hata.style.display = 'block'; return; }
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Giriş yapılıyor...';
+      hata.style.display = 'none';
+      try {
+        const r = await fetch('/api/videolar-kontrol/giris', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sifre })
+        });
+        const d = await r.json();
+        if (r.ok && d.ok) {
+          window.location.href = '/videolar/kontrol';
+        } else {
+          hata.textContent = d.hata || 'Şifre yanlış.';
+          hata.style.display = 'block';
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Giriş Yap';
+        }
+      } catch (e) {
+        hata.textContent = 'Bağlantı hatası.';
+        hata.style.display = 'block';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Giriş Yap';
+      }
+    }
+  </script>
+</body>
+</html>

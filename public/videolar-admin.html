@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Admin — İÇDER Kurban</title>
+  <link rel="stylesheet" href="/videolar-style.css">
+  <link rel="stylesheet" href="/fa/css/all.min.css">
+</head>
+<body>
+
+<div class="admin-layout">
+
+  <!-- SIDEBAR OVERLAY (mobile) -->
+  <div class="admin-sidebar-overlay" id="sidebarOverlay" onclick="sidebarKapat()"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div class="admin-sidebar-logo">
+      <img id="adminLogoImg" src="" alt="Logo" style="display:none; height:36px;">
+      <div class="admin-sidebar-logo-text">
+        İÇDER<br>
+        <span style="font-weight:400; font-size:0.75rem; color:var(--text3);">Kurban Videoları</span>
+      </div>
+    </div>
+    <nav class="admin-nav">
+      <button class="admin-nav-item active" onclick="sayfaGit('dashboard')" id="nav-dashboard">
+        <i class="fas fa-chart-bar"></i> Dashboard
+      </button>
+      <button class="admin-nav-item" onclick="sayfaGit('bagiscilar')" id="nav-bagiscilar">
+        <i class="fas fa-users"></i> Bağışçılar
+      </button>
+      <button class="admin-nav-item" onclick="sayfaGit('videolar')" id="nav-videolar">
+        <i class="fas fa-video"></i> Kurban Videoları
+      </button>
+      <button class="admin-nav-item" onclick="sayfaGit('izleme')" id="nav-izleme">
+        <i class="fas fa-eye"></i> İzleme Logları
+      </button>
+      <button class="admin-nav-item" onclick="sayfaGit('ayarlar')" id="nav-ayarlar">
+        <i class="fas fa-cog"></i> Ayarlar
+      </button>
+    </nav>
+    <div style="padding:12px 8px; border-top:1px solid var(--border);">
+      <a href="/" class="admin-nav-item" style="display:flex; text-decoration:none; color:var(--text3);">
+        <i class="fas fa-arrow-left"></i> Ana Sayfa
+      </a>
+      <a href="/videolar" target="_blank" class="admin-nav-item" style="display:flex; text-decoration:none; color:var(--text3);">
+        <i class="fas fa-external-link-alt"></i> Video Sitesi
+      </a>
+      <button class="admin-nav-item" onclick="kontrolCikis()" style="color:var(--text3);">
+        <i class="fas fa-sign-out-alt"></i> Çıkış
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="mobile-menu-btn" onclick="sidebarAc()"><i class="fas fa-bars"></i></button>
+        <span class="admin-topbar-title" id="topbarTitle">Dashboard</span>
+      </div>
+      <select class="form-select" id="globalOrgFilter" onchange="globalOrgDegisti()" style="width:auto; padding:5px 10px; font-size:0.85rem;">
+        <option value="">Tüm organizasyonlar</option>
+      </select>
+    </div>
+
+    <div class="admin-content">
+      <!-- DASHBOARD -->
+      <div id="page-dashboard">
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- Varsayılan Organizasyon -->
+        <div class="panel-section" id="varsayilanOrgWrap" style="margin-bottom:20px; max-width:520px;">
+          <div class="panel-section-title"><i class="fas fa-star"></i> Varsayılan Organizasyon</div>
+          <p style="font-size:0.85rem; color:var(--text3); margin-bottom:14px;">
+            Ziyaretçiler video ararken hangi organizasyonun videoları gösterilsin?
+          </p>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <select class="form-select" id="varsayilanOrgSelect" style="flex:1; min-width:200px;">
+              <option value="">Yükleniyor...</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="varsayilanOrgKaydet()">
+              <i class="fas fa-save"></i> Kaydet
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-section-title"><i class="fas fa-history"></i> Son Aramalar</div>
+          <div id="sonAramalarList"></div>
+        </div>
+      </div>
+
+      <!-- BAĞIŞÇILAR -->
+      <div id="page-bagiscilar" style="display:none">
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <span class="table-toolbar-title"><i class="fas fa-users" style="color:var(--accent)"></i> Bağışçılar</span>
+            <select class="form-select" id="bagisciVideoDurum" onchange="bagiscilarYukle()" style="width:auto; padding:6px 10px;">
+              <option value="">Tüm durumlar</option>
+              <option value="var">Video var ✅</option>
+              <option value="yok">Video yok ❌</option>
+            </select>
+            <input type="text" class="form-input" id="bagisciArama" placeholder="İsim ara..." style="width:200px; padding:6px 10px;" oninput="bagisciAramaDebounce()">
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Durum</th>
+                <th>Ad Soyad</th>
+                <th>Telefon</th>
+                <th>Organizasyon</th>
+                <th>Video Sayısı</th>
+              </tr>
+            </thead>
+            <tbody id="bagisciTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- VİDEOLAR -->
+      <div id="page-videolar" style="display:none">
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <span class="table-toolbar-title"><i class="fas fa-video" style="color:var(--accent)"></i> Kurban Videoları</span>
+            <input type="text" class="form-input" id="videoArama" placeholder="Bağışçı veya başlık ara..." style="width:200px; padding:6px 10px;" oninput="videoAramaDebounce()">
+            <button class="btn btn-primary btn-sm" onclick="videoEkleModal()">
+              <i class="fas fa-plus"></i> Video Ekle
+            </button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Thumbnail</th>
+                <th>Bağışçı</th>
+                <th>Organizasyon</th>
+                <th>Başlık / Etiketler</th>
+                <th>Video No</th>
+                <th>Tarih</th>
+                <th>İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="videoTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- İZLEME LOGLARI -->
+      <div id="page-izleme" style="display:none">
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <span class="table-toolbar-title"><i class="fas fa-eye" style="color:var(--accent)"></i> İzleme Logları</span>
+            <select class="form-select" id="izlemeTurFilter" onchange="izlemeLoglariniYukle()" style="width:auto; padding:6px 10px;">
+              <option value="">Tüm türler</option>
+              <option value="izleme">Sadece İzleme</option>
+              <option value="arama">Sadece Arama</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="izlemeLoglariniYukle()">
+              <i class="fas fa-sync"></i> Yenile
+            </button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Tarih</th>
+                <th>Aranan İsim</th>
+                <th>Video / Bağışçı</th>
+                <th>IP Adresi</th>
+                <th>Tür</th>
+              </tr>
+            </thead>
+            <tbody id="izlemeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- AYARLAR -->
+      <div id="page-ayarlar" style="display:none">
+        <div class="panel-section" style="max-width:560px;">
+          <div class="panel-section-title"><i class="fas fa-cog"></i> Video Sistemi Ayarları</div>
+
+          <div style="margin-bottom:24px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--border);">
+              <div>
+                <div style="font-weight:600; font-size:0.9rem; color:var(--text);">Şifre Sistemi</div>
+                <div style="font-size:0.8rem; color:var(--text3); margin-top:2px;">Açıkken ziyaretçiler videoyu izlemeden önce telefon numarasını doğrulamalı</div>
+              </div>
+              <label class="toggle" style="flex-shrink:0; margin-left:16px;">
+                <input type="checkbox" id="sifreSistemiToggle" onchange="ayarKaydet()">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--border);">
+              <div>
+                <div style="font-weight:600; font-size:0.9rem; color:var(--text);">İsimle Arama</div>
+                <div style="font-size:0.8rem; color:var(--text3); margin-top:2px;">Kapalıysa ziyaretçiler sadece telefon numarasıyla arama yapabilir</div>
+              </div>
+              <label class="toggle" style="flex-shrink:0; margin-left:16px;">
+                <input type="checkbox" id="isimAramaToggle" onchange="ayarKaydet()">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div id="ayarKaydetDurum" style="font-size:0.85rem; color:var(--accent); min-height:20px;"></div>
+        </div>
+
+        <!-- Varsayılan Organizasyon (ayarlar sayfasında da) -->
+        <div class="panel-section" style="max-width:560px; margin-top:0;">
+          <div class="panel-section-title"><i class="fas fa-star"></i> Varsayılan Organizasyon</div>
+          <p style="font-size:0.85rem; color:var(--text3); margin-bottom:14px;">
+            Ziyaretçiler video ararken hangi organizasyonun videoları gösterilsin?
+          </p>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <select class="form-select" id="varsayilanOrgSelectAyarlar" style="flex:1; min-width:200px;">
+              <option value="">Yükleniyor...</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="varsayilanOrgKaydetAyarlar()">
+              <i class="fas fa-save"></i> Kaydet
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL CONTAINER -->
+<div id="modalContainer"></div>
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="/videolar-admin-app.js"></script>
+</body>
+</html>

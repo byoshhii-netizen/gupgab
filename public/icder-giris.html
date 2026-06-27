@@ -1,0 +1,186 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Defterdar Yönetim — Giriş</title>
+  <link rel="icon" type="image/png" href="defterdar.png"/>
+  <link rel="stylesheet" href="fa/css/all.min.css"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#060c1a,#0a1428,#0d1e3a);color:#e2e8f0;min-height:100vh;display:flex;align-items:center;justify-content:center;}
+    .auth-wrap{width:100%;max-width:440px;padding:24px;}
+    .auth-logo{text-align:center;margin-bottom:32px;}
+    .auth-logo img{height:90px;object-fit:contain;margin-bottom:16px;filter:drop-shadow(0 0 20px rgba(59,130,246,0.5));}
+    .auth-logo h1{font-size:26px;font-weight:800;letter-spacing:1px;color:#3b82f6;}
+    .auth-logo p{font-size:14px;color:#64748b;margin-top:6px;}
+    .auth-card{background:linear-gradient(135deg,#0d1628,#111e35);border:1px solid #1e3a5f;border-radius:16px;padding:32px;box-shadow:0 8px 40px rgba(0,0,0,0.6),0 0 0 1px rgba(59,130,246,0.1);}
+    .tabs{display:flex;gap:4px;background:rgba(255,255,255,0.05);border-radius:10px;padding:4px;margin-bottom:24px;}
+    .tab-btn{flex:1;padding:9px;border-radius:7px;border:none;font-weight:700;font-size:13px;cursor:pointer;transition:all .15s;color:#64748b;background:transparent;font-family:inherit;}
+    .tab-btn.active{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;box-shadow:0 2px 8px rgba(59,130,246,0.4);}
+    .form-group{margin-bottom:18px;}
+    .form-group label{display:block;font-size:12px;color:#64748b;font-weight:600;margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px;}
+    .form-group input{width:100%;background:#0a1428;border:1px solid #1e3a5f;border-radius:10px;padding:12px 16px;color:#e2e8f0;font-size:14px;font-family:inherit;outline:none;transition:border-color .15s;}
+    .form-group input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,0.15);}
+    .form-group input::placeholder{color:#334155;}
+    .btn-auth{width:100%;padding:13px;background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s;margin-top:4px;box-shadow:0 4px 14px rgba(59,130,246,0.3);}
+    .btn-auth:hover{background:linear-gradient(135deg,#60a5fa,#3b82f6);box-shadow:0 4px 20px rgba(59,130,246,0.5);}
+    .auth-error{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#ef4444;border-radius:8px;padding:12px 16px;font-size:13px;margin-bottom:16px;display:none;text-align:center;}
+    .auth-success{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);color:#10b981;border-radius:8px;padding:12px 16px;font-size:13px;margin-bottom:16px;display:none;text-align:center;}
+    .auth-footer{text-align:center;margin-top:24px;font-size:12px;color:#334155;}
+    .divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:#334155;font-size:12px;}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:#1e3a5f;}
+    .tab-panel{display:none;}
+    .tab-panel.active{display:block;}
+  </style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-logo">
+    <img src="defterdar.png" alt="Defterdar" onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='flex'"/>
+    <div id="logo-fallback" style="display:none;width:90px;height:90px;background:linear-gradient(135deg,#0d1e3a,#1a3a6a);border:3px solid #3b82f6;border-radius:50%;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 0 32px rgba(59,130,246,0.5)">
+      <i class="fa-solid fa-building" style="font-size:40px;color:#3b82f6"></i>
+    </div>
+    <h1>Defterdar Yönetim</h1>
+    <p>Kurumsal Yönetim Programı</p>
+  </div>
+
+  <div class="auth-card">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('giris')"><i class="fa-solid fa-right-to-bracket" style="margin-right:6px"></i>Giriş Yap</button>
+      <button class="tab-btn" onclick="switchTab('kayit')"><i class="fa-solid fa-user-plus" style="margin-right:6px"></i>Kayıt Ol</button>
+    </div>
+
+    <div id="msg-error" class="auth-error"></div>
+    <div id="msg-success" class="auth-success"></div>
+
+    <!-- GİRİŞ PANELİ -->
+    <div id="panel-giris" class="tab-panel active">
+      <div class="form-group">
+        <label><i class="fa-solid fa-user" style="margin-right:5px"></i>Kullanıcı Adı</label>
+        <input id="giris-kullanici" type="text" placeholder="kullanici_adi" autocomplete="username"
+          onkeydown="if(event.key==='Enter') document.getElementById('giris-sifre').focus()"/>
+      </div>
+      <div class="form-group">
+        <label><i class="fa-solid fa-lock" style="margin-right:5px"></i>Şifre</label>
+        <input id="giris-sifre" type="password" placeholder="••••••••" autocomplete="current-password"
+          onkeydown="if(event.key==='Enter') girisYap()"/>
+      </div>
+      <button class="btn-auth" onclick="girisYap()">
+        <i class="fa-solid fa-right-to-bracket" style="margin-right:8px"></i>Giriş Yap
+      </button>
+    </div>
+
+    <!-- KAYIT PANELİ -->
+    <div id="panel-kayit" class="tab-panel">
+      <div class="form-group">
+        <label><i class="fa-solid fa-user" style="margin-right:5px"></i>Kullanıcı Adı</label>
+        <input id="kayit-kullanici" type="text" placeholder="kullanici_adi" autocomplete="username"/>
+      </div>
+      <div class="form-group">
+        <label><i class="fa-solid fa-envelope" style="margin-right:5px"></i>E-posta</label>
+        <input id="kayit-email" type="email" placeholder="ornek@mail.com" autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label><i class="fa-solid fa-lock" style="margin-right:5px"></i>Şifre <span style="color:#334155;font-weight:400">(min. 6 karakter)</span></label>
+        <input id="kayit-sifre" type="password" placeholder="••••••••" autocomplete="new-password"
+          onkeydown="if(event.key==='Enter') kayitOl()"/>
+      </div>
+      <button class="btn-auth" onclick="kayitOl()">
+        <i class="fa-solid fa-user-plus" style="margin-right:8px"></i>Hesap Oluştur
+      </button>
+    </div>
+  </div>
+
+  <div class="auth-footer">
+    Defterdar Yönetim Programı &copy; 2025
+// ─── Admin butonu kaldırıldı ─────────────────────────────────────────────────
+  </div>
+</div>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (i===0&&tab==='giris')||(i===1&&tab==='kayit')));
+  document.getElementById('panel-giris').classList.toggle('active', tab==='giris');
+  document.getElementById('panel-kayit').classList.toggle('active', tab==='kayit');
+  hideMessages();
+  if (tab==='giris') document.getElementById('giris-kullanici').focus();
+  else document.getElementById('kayit-kullanici').focus();
+}
+
+function showError(msg) {
+  const el = document.getElementById('msg-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+  document.getElementById('msg-success').style.display = 'none';
+  setTimeout(() => el.style.display = 'none', 4000);
+}
+
+function showSuccess(msg) {
+  const el = document.getElementById('msg-success');
+  el.innerHTML = '<i class="fa-solid fa-check-circle" style="margin-right:6px"></i>' + msg;
+  el.style.display = 'block';
+  document.getElementById('msg-error').style.display = 'none';
+}
+
+function hideMessages() {
+  document.getElementById('msg-error').style.display = 'none';
+  document.getElementById('msg-success').style.display = 'none';
+}
+
+async function girisYap() {
+  const kullanici_adi = document.getElementById('giris-kullanici').value.trim();
+  const sifre = document.getElementById('giris-sifre').value;
+  if (!kullanici_adi || !sifre) return showError('Kullanıcı adı ve şifre zorunlu');
+  
+  try {
+    const r = await fetch('/api/auth/giris', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ kullanici_adi, sifre })
+    });
+    const d = await r.json();
+    if (!r.ok) return showError(d.hata || 'Giriş başarısız');
+    window.location.href = '/';
+  } catch(e) {
+    showError('Bağlantı hatası');
+  }
+}
+
+async function kayitOl() {
+  const kullanici_adi = document.getElementById('kayit-kullanici').value.trim();
+  const email = document.getElementById('kayit-email').value.trim();
+  const sifre = document.getElementById('kayit-sifre').value;
+  if (!kullanici_adi || !email || !sifre) return showError('Tüm alanlar zorunlu');
+  if (sifre.length < 6) return showError('Şifre en az 6 karakter olmalı');
+  
+  try {
+    const r = await fetch('/api/auth/kayit', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ kullanici_adi, email, sifre })
+    });
+    const d = await r.json();
+    if (!r.ok) return showError(d.hata || 'Kayıt başarısız');
+    showSuccess('Hesap oluşturuldu! Yönlendiriliyorsunuz...');
+    setTimeout(() => window.location.href = '/', 1200);
+  } catch(e) {
+    showError('Bağlantı hatası');
+  }
+}
+
+// Giriş durumu kontrolü
+async function baslangicKontrol() {
+  try {
+    const res = await fetch('/api/auth/durum');
+    const d = await res.json();
+    if (d.girisYapildi) window.location.href = '/';
+  } catch(e) {}
+}
+
+baslangicKontrol();
+document.getElementById('giris-kullanici').focus();
+</script>
+</body>
+</html>
